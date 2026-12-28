@@ -73,14 +73,14 @@ uint64_t historybuffer_now_us()
     // QueryPerformanceFrequency() and QueryPerformanceCounter() are
     return 0;
 #else
-    // Linuxes
-    struct timespec res, tp;
-// Linux hires timestamp: clock_getres() and clock_gettime()
-// not available on all systems ?
-    assert(!clock_getres(CLOCK_MONOTONIC_RAW, &res));
-    assert(res.tv_sec == 0);
-    assert(res.tv_nsec < 100000); // resolution must be better than 0.1 microsec
-    assert(!clock_gettime(CLOCK_MONOTONIC_RAW, &tp));
+    // Linuxes: use clock_gettime directly (do not hide calls inside assert():
+    // the SIMH build defines NDEBUG, which would compile them out and leave
+    // the timestamp uninitialized)
+    struct timespec tp;
+    if (clock_gettime(CLOCK_MONOTONIC_RAW, &tp) != 0) {
+        if (clock_gettime(CLOCK_MONOTONIC, &tp) != 0)
+            return 0;
+    }
     return (uint64_t) tp.tv_sec * 1000000 + (uint64_t) tp.tv_nsec / 1000;
 
 #endif
