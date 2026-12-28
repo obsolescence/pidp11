@@ -18,6 +18,13 @@ if [ ! -d "/opt/pidp11" ]; then
     exit 1
 fi
 
+# system architecture (arm64 / amd64)
+case "$(uname -m)" in
+    aarch64) ARCH=arm64 ;;
+    x86_64) ARCH=amd64 ;;
+    *) ARCH=$(dpkg-architecture --query DEB_HOST_ARCH 2>/dev/null) ;;
+esac
+
 echo
 echo
 echo PiDP-11 install script
@@ -48,12 +55,14 @@ while true; do
             myusername=$(whoami)
             mygroup=$(id -g -n)
             sudo chown -R $myusername:$mygroup /opt/pidp11
-            # make sure pidp11 simulator has the right privileges
-            # to access GPIO with root privileges:
-            sudo chmod +s /opt/pidp11/src/11_pidp_server/scanswitch/scansw
-            sudo chmod +s /opt/pidp11/src/11_pidp_server/pidp11/bin-rpi/pidp1170_blinkenlightd
-            # to run a RT thread:
-            sudo setcap cap_sys_nice+ep /opt/pidp11/src/11_pidp_server/pidp11/bin-rpi/pidp1170_blinkenlightd
+            # make sure the user can access the GPIO (PiDP-11 front panel)
+            if getent group gpio >/dev/null; then
+                if ! id -nG "$myusername" | grep -qw gpio; then
+                    sudo usermod -aG gpio "$myusername"
+                    echo "Added $myusername to the gpio group - log out and in (or reboot) for it to take effect."
+                fi
+            fi
+            # pidp11br file capabilities are applied after the binary is installed below
 	    echo Done.
 	    break
             ;;
@@ -73,16 +82,16 @@ while true; do
     case $prxn in
         [Yy]* ) 
             sudo apt update
-            #Install SDL2, optionally used for PDP-11 graphics terminal emulation
-            sudo apt install -y libsdl2-dev
-            #Install pcap, optionally used when PDP-11 networking is enabled
-            sudo apt install -y libpcap-dev
-            #Install readline, used for command-line editing in simh
-            sudo apt install -y libreadline-dev
-            # Install screen
-            sudo apt install -y screen
-            # Install newer RPC system
-            sudo apt install -y libtirpc-dev
+            # build tools and the optional libs used by pidp11br:
+            # SDL2 (graphics terminals), pcap (networking), readline/editline,
+            # pcre2, png, vdeplug, and screen for the detached console
+            sudo apt install -y build-essential libsdl2-dev libpcap-dev \
+                libreadline-dev libedit-dev libpcre2-dev libpng-dev \
+                libvdeplug-dev libcap2-bin screen
+            # libgpiolib is only available on Raspberry Pi OS
+            if [ -x /usr/bin/raspi-config ]; then
+                sudo apt install -y libgpiolib-dev
+            fi
             break
 	    ;;
         [Nn]* ) 
@@ -93,17 +102,18 @@ while true; do
     esac
 done
 
-# Configure PCAP interface so it can be used without sudo
+# Configure pidp11br capabilities (real-time panel thread, PCAP networking)
 
 echo
-read -p "Configure PCAP permissions for current user? " prxn
+read -p "Configure network and real-time permissions for pidp11br? " prxn
 case $prxn in
     [Yy]* ) 
-	    # Set permissions for client11 to be able to access the lobpcap interface in simh without sudo
-	    sudo setcap cap_net_raw,cap_net_admin=eip /opt/pidp11/src/02.3_simh/4.x+realcons/bin-rpi/pdp11_realcons
+	    if [ -f /opt/pidp11/src/11_monolith/BIN/pidp11br ]; then
+		sudo setcap cap_sys_nice,cap_net_raw,cap_net_admin+ep /opt/pidp11/src/11_monolith/BIN/pidp11br
+	    fi
 	    ;;
     [Nn]* ) 
-	    echo Skipped setting client11 permissions - OK if already set, otherwise Ethernet will not work
+	    echo Skipped setting pidp11br permissions - OK if already set, otherwise the front panel thread and Ethernet will not work
 	    break
 	    ;;
 	* ) echo "Please answer Y or N.";;
@@ -119,41 +129,41 @@ while true; do
     read -p "(Y) to install precompiled binaries, or (C)ompile from source, or (S)kip? " prxn
     case $prxn in
         [Yy]* ) 
-            # Query the system architecture
-            ARCH=$(dpkg-architecture --query DEB_HOST_ARCH)
             echo
             if [ "$ARCH" = "arm64" ]; then
-                    subdir=backup64bit-binaries
+                subdir=backup64bit-binaries
                 echo "This Raspberry Pi is running a 64-bit operating system."
             elif [ "$ARCH" = "amd64" ]; then
-                    subdir=backupAmd64-binaries
-                echo "This is a amd64 Linux system, not a Raspberry Pi - OK, installing."
-                else
-                    subdir=backup32bit-binaries
-                echo "This Raspberry Pi is running a 32-bit operating system."
+                subdir=backupAmd64-binaries
+                echo "This is an amd64 Linux system, not a Raspberry Pi - OK, installing."
+            else
+                echo "No precompiled pidp11br for architecture $ARCH."
+                echo "Please choose (C)ompile from source instead."
+                continue
             fi
             echo
             echo Copying binaries from /opt/pidp11/bin/$subdir
-            sudo cp $pidpath/bin/$subdir/pdp11_realcons $pidpath/src/02.3_simh/4.x+realcons/bin-rpi/pdp11_realcons
-            sudo cp $pidpath/bin/$subdir/scansw $pidpath/src/11_pidp_server/scanswitch/scansw
-            sudo cp $pidpath/bin/$subdir/pidp1170_blinkenlightd $pidpath/src/11_pidp_server/pidp11/bin-rpi/pidp1170_blinkenlightd
-            sudo cp $pidpath/bin/$subdir/vt52 $pidpath/bin/
-            sudo cp $pidpath/bin/$subdir/sty $pidpath/bin/
-            sudo cp $pidpath/bin/$subdir/tek4010 $pidpath/bin/
-            # to run a RT thread:
-            sudo setcap cap_sys_nice+ep /opt/pidp11/src/11_pidp_server/pidp11/bin-rpi/pidp1170_blinkenlightd
+            sudo mkdir -p $pidpath/src/11_monolith/BIN
+            sudo cp $pidpath/bin/$subdir/pidp11br $pidpath/src/11_monolith/BIN/pidp11br
+            sudo chmod 755 $pidpath/src/11_monolith/BIN/pidp11br
+            for f in vt52 sty tek4010; do
+                if [ -f $pidpath/bin/$subdir/$f ]; then
+                    sudo cp $pidpath/bin/$subdir/$f $pidpath/bin/$f
+                fi
+            done
+            # to run the RT panel thread, and for PCAP network access without sudo:
+            sudo setcap cap_sys_nice,cap_net_raw,cap_net_admin+ep $pidpath/src/11_monolith/BIN/pidp11br
             echo 
             echo Copied precompiled binaries into place.
             break
 	    ;;
         [Cc]* ) 
-            sudo rm $pidpath/src/02.3_simh/4.x+realcons/bin-rpi/pdp11_realcons
-            sudo rm $pidpath/src/11_pidp_server/scanswitch/scansw
-            sudo rm $pidpath/src/11_pidp_server/pidp11/bin-rpi/pidp1170_blinkenlightd
-            sudo $pidpath/src/makeclient.sh
-            sudo $pidpath/src/makeserver.sh
+            sudo mkdir -p $pidpath/src/11_monolith/BIN
+            sudo rm -f $pidpath/src/11_monolith/BIN/pidp11br
+            sudo $pidpath/src/makemonolith.sh
+            sudo setcap cap_sys_nice,cap_net_raw,cap_net_admin+ep $pidpath/src/11_monolith/BIN/pidp11br
             echo
-            echo recompiled PiDP-11 binaries from source.
+            echo recompiled pidp11br from source.
             break
 	    ;;
         [Ss]* ) 
@@ -182,7 +192,7 @@ while true; do
             sudo ln -f -s /opt/pidp11/bin/pdp11control.sh /usr/local/bin/pdp11control
 
             if [ "$ARCH" = "amd64" ]; then
-                echo skipping autostart and rpcbind, because this is not a Raspberry Pi
+                echo skipping autostart, because this is not a Raspberry Pi
                 echo Not a problem: start manually by typing 
                 echo pdp11control start x
                 echo ...where x is the OS number normally set on the front panel.
@@ -191,14 +201,7 @@ while true; do
                 echo
                 echo "But that is all in the manual..."
                 echo
-                echo copying modified pidp11.sh for Amd64...
-                cp /opt/pidp11/bin/backupAmd64-binaries/pidp11.sh /opt/pidp11/bin/pidp11.sh
             else
-                # enable rpcbind
-                sudo systemctl enable rpcbind
-                sudo systemctl start rpcbind
-                #echo please check that rpcbind is up:
-                #sudo systemctl status rpcbind
                 echo
                 echo
                 echo "Autostart the PDP-11 using the GUI(Y) or .profile (H)?"
@@ -253,6 +256,12 @@ while true; do
             echo "Decompressing... (might take a while)"
             gzip -d systems.tar.gz
             tar -xvf systems.tar
+            # fix known quirks in the current tarball's selections file:
+            # 0101 calls the directory unixv1 but it is unix1; 1000 nkrvs has no directory
+            if [ -f /opt/pidp11/systems/selections ]; then
+                sed -i 's/^0101[[:space:]]\+unixv1/0101\tunix1/' /opt/pidp11/systems/selections
+                sed -i '/^1000[[:space:]]\+nkrvs/d' /opt/pidp11/systems/selections
+            fi
             break
 	    ;;
         [Nn]* ) 

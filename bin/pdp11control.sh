@@ -58,11 +58,9 @@ do_stop() {
 	    screen -S pidp11 -X quit
 	    status=$?
 	    sleep 1
-	    pkill client11
-	    pkill server11
+	    pkill pidp11br
 	    sleep 1
-	    pkill client11
-	    pkill server11
+	    pkill pidp11br
 	fi
 	return $status
 }

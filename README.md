@@ -32,6 +32,7 @@ The old version still works fine, and in case you have any problems, please fall
 This new Github version contains some meaningful improvements though:
 - VT11 graphics display works under Wayland (now the default for Raspberry Pis in general and for the PiDP-11, too)
 - unix v1 is added, it has been reconstructed!
+- the simulator is now a single binary (`pidp11br`) with the front panel engine built in. The old client/server/RPC split (and rpcbind) is gone. `pdp11control start x` still works the same way for machines without a front panel; stopping a headless simulator is still Ctrl-E then `quit` (or `pdp11control stop`).
 - the install script install Chase Covello's updated 2.11BSD and Johnny Bilquist's updated RSX-11M+. *Importantly*, you can now rerun the install script to grab any of their updates. These are the two oldest operating systems with active maintenance :-)
 
 # Operating the PiDP-11
