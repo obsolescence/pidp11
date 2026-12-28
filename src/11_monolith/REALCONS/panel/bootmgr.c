@@ -89,6 +89,14 @@ read_switches(unsigned *value)
         return -1;
     }
 
+    /* Park the LED rows off first: LED rows share the columns with the
+       switch matrix, and leftover drive states from a previously killed
+       panel thread can pull columns and corrupt the switch read. */
+    for (i = 0; i < num_ledrows; i++) {
+        gpio_set_fsel(ledrows[i], GPIO_FSEL_OUTPUT);
+        gpio_set_drive(ledrows[i], DRIVE_LOW);
+    }
+
     /* switch rows as outputs, idle high */
     for (i = 0; i < num_rows; i++) {
         gpio_set_fsel(rows[i], GPIO_FSEL_OUTPUT);

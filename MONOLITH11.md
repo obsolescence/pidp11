@@ -13,7 +13,7 @@ precompiled binaries.
 ## Layout
 
 - `src/11_monolith/` - trimmed open-simh monolith source snapshot
-  (commit aa9cd5e).  Build with `make pidp11br TESTS=0 -j$(nproc)`.
+  (commit 1b9e5c5).  Build with `make pidp11br TESTS=0 -j$(nproc)`.
   `src/makemonolith.sh` does this from `/opt/pidp11/src/11_monolith`.
 - `bin/pidp11br` - symlink to `/opt/pidp11/src/11_monolith/BIN/pidp11br`.
 - `bin/backup64bit-binaries/pidp11br` - precompiled aarch64 (Raspberry Pi)
