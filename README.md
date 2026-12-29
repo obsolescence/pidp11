@@ -29,8 +29,8 @@ The PiDP-11 software received a major update: it now runs the latest simh versio
 
 Makes a standard PiDP-11 a host on an arpanet-zoo. The PiDP-11 "clicks in" to your arpanet-zoo server and takes over one of its hosts. Two ARPANET systems are added:
 
-- selection 2000 - `unix6ncp`: Unix V6 with the Illinois/NOSC "Network Unix" NCP stack, the zoo's **ILLINOIS** host (IMP 12, host 0, address 014).
-- selection 2010 - `elf`: ELF-I (ISI VOICE), the zoo's **ELF** host (IMP 49, host 1, address 161; IMP 49 is BBN's).
+- Boot option 2000 - `unix6ncp`: Unix V6 with the Illinois/NOSC "Network Unix" NCP stack, the zoo's **ILLINOIS** host (IMP 12, host 0, address 014).
+- Boot option 2010 - `elf`: ELF-I (ISI VOICE), the zoo's **ELF** host (IMP 49, host 1, address 161; IMP 49 is BBN's).
 
 Install: clone this branch with `-b zoo` and run `install/install.sh` as usual. In step 6 the installer asks *"Install system disks for ARPANET operating systems?"*; this is optional - skip it if you want, because `pidp11-2-zoo.sh` copies the same disk images from the arpanet-zoo server when you set up the link.
 
@@ -42,7 +42,7 @@ Set up the link: run `bin/pidp11-2-zoo.sh` (or `bin/pidp11-2-zoo.sh unix6ncp` / 
 
 `pidp11-2-zoo.sh --status`, `--check`, `--undo unix6ncp|elf` and `--dry-run` work as on the PiDP-10. The zoo and this PiDP-11 must reach each other over UDP: the same local network, or a VPN such as Tailscale.
 
-Boot with selection 2000 or 2010 (front panel switches, or `pdp11control start 2000`). The boot script attaches the zoo link from `zoo-imp.do`; without it, it says `no zoo link - run pidp11-2-zoo.sh first` and stops.
+Boot with boot option 2000 or 2010 (front panel switches, or `pdp11control start 2000`). The boot script attaches the zoo link from `zoo-imp.do`; without it, it says `no zoo link - run pidp11-2-zoo.sh first` and stops.
 
 - Unix V6 starts by itself: the boot script types `rlnew` at the boot loader's `!` prompt, logs in `root` (no password) and starts the NCP daemon and its servers (smalldaemon, ftpsvr, svrtel, srvrtelnet). Delete the EXPECT lines in `systems/unix6ncp/boot.ini` to do that by hand.
 - ELF types its herald after the first key.
