@@ -164,6 +164,8 @@ extern const unsigned num_encoder;   // number of pins used for encoder
 extern const unsigned cols[];        // columns
 extern const unsigned num_cols;      // number of columns
 
+extern void blink_park_off(void);    // set all panel lamps off (idle GPIO state)
+
 
 /*
  * Panel-specific input (switch) and output (LED) fixup handlers

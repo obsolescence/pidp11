@@ -62,6 +62,36 @@
 
 static const useconds_t intervl = 50; // light each row of leds 50 us (almost flickerfree at 32 phases)
 
+/*
+ * Park the panel in the dark idle state used at blink() startup:
+ * LED rows low, switch rows high, columns input with pull-up.
+ * Called after the GPIO mux thread has been joined so the lamps do not
+ * stay on in whatever row/column state the process happened to exit from.
+ */
+void
+blink_park_off(void)
+{
+    unsigned i;
+
+    if (gpiolib_init() < 0)
+        return;
+    if (gpiolib_mmap() != 0)
+        return;
+
+    for (i = 0; i < num_ledrows; i++) {
+        gpio_set_fsel(ledrows[i], GPIO_FSEL_OUTPUT);
+        gpio_set_drive(ledrows[i], DRIVE_LOW);
+    }
+    for (i = 0; i < num_rows; i++) {
+        gpio_set_fsel(rows[i], GPIO_FSEL_OUTPUT);
+        gpio_set_drive(rows[i], DRIVE_HIGH);
+    }
+    for (i = 0; i < num_cols; i++) {
+        gpio_set_fsel(cols[i], GPIO_FSEL_INPUT);
+        gpio_set_pull(cols[i], PULL_UP);
+    }
+}
+
 void *
 blink(void *terminate)
 {

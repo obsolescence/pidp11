@@ -427,6 +427,8 @@ pidp11_panel_engine_stop(void)
     gpiopattern_thread_terminate = 1;
     pthread_join(blink_thread, NULL);
     pthread_join(gpiopattern_thread, NULL);
+    /* All lamps off before the process exits (GPIO pins keep their state). */
+    blink_park_off();
     gpiopattern_blinkenlight_panel = NULL;
     panel_engine_started = 0;
 }
