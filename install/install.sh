@@ -300,14 +300,22 @@ while true; do
             fi
         
             # wallpaper
-            echo $XDG_RUNTIME_DIR
-            echo ==========================
-            pcmanfm --set-wallpaper /opt/pidp11/install/wallpaper.jpeg --wallpaper-mode=fit
+            # When run over ssh there is no graphical session environment.
+            # Borrow the local desktop's: pcmanfm runs on XWayland (:0) as
+            # the same user, so these variables let it reach the live desktop.
+            if [ -z "$DISPLAY" ] && [ -z "$WAYLAND_DISPLAY" ]; then
+                export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+                export XAUTHORITY="$HOME/.Xauthority"
+                export DISPLAY=:0
+            fi
+            if ! pcmanfm --set-wallpaper /opt/pidp11/install/wallpaper.jpeg --wallpaper-mode=fit; then
+                echo "No active desktop session - wallpaper skipped; re-run this install from the desktop later to apply it."
+            fi
 
             echo
             echo "Installing Teletype font..."
             echo
-            mkdir ~/.fonts
+            mkdir -p ~/.fonts
                 cp /opt/pidp11/install/TTY33MAlc-Book.ttf ~/.fonts/
             fc-cache -v -f
 
