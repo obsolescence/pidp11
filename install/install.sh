@@ -804,7 +804,38 @@ install_systems_tarball() {
         sed -i 's/^0101[[:space:]]\+unixv1/0101\tunix1/' "$PIDP_DIR/systems/selections"
         sed -i '/^1000[[:space:]]\+nkrvs/d' "$PIDP_DIR/systems/selections"
     fi
+    add_selection "2000" "unix6ncp"
+    add_selection "2010" "elf"
     step_item "PDP-11 operating systems installed"
+}
+
+install_arpa_systems() {
+    if ! ui_confirm "Install system disks for ARPANET operating systems?" y; then
+        step_item "ARPANET system disks not added at your request"
+        step_note "${DIM}They can be skipped: pidp11-2-zoo.sh copies the same disks from the arpanet-zoo server when you set up the zoo link.${RESET}"
+        return 0
+    fi
+    if [ "$DRY" = 1 ]; then
+        act "cd '$PIDP_DIR' && wget --tries=3 --timeout=30 -O arpa-systems.gzip http://obsolescence.dev/pidp11/arpa-systems.gzip" \
+            "(dry run: downloading arpa-systems.gzip)"
+        act "cd '$PIDP_DIR' && tar -xzf arpa-systems.gzip" "(dry run: extracting the ARPANET system disks)"
+        step_item "ARPANET system disks installed"
+        return 0
+    fi
+    step_note "Downloading the ARPANET system disks: Unix V6 (ILLINOIS) and ELF..."
+    if ! stream "cd '$PIDP_DIR' && wget --tries=3 --timeout=30 -O arpa-systems.gzip http://obsolescence.dev/pidp11/arpa-systems.gzip"; then
+        rm -f "$PIDP_DIR/arpa-systems.gzip"
+        step_item "Could not download the ARPANET system disks" bad
+        step_note "${YELLOW}You can skip these (install.sh does not need them): pidp11-2-zoo.sh copies the same disks from the arpanet-zoo server.${RESET}"
+        return 0
+    fi
+    if ! stream "cd '$PIDP_DIR' && tar -xzf arpa-systems.gzip"; then
+        rm -f "$PIDP_DIR/arpa-systems.gzip"
+        step_item "Could not unpack the ARPANET system disks" bad
+        return 0
+    fi
+    rm -f "$PIDP_DIR/arpa-systems.gzip"
+    step_item "ARPANET system disks installed"
 }
 
 install_211bsd() {
@@ -1109,8 +1140,9 @@ walk_install() {
 
     # 6 ---------------------------------------------------- operating systems
     step_begin 6 $total "Downloading the operating systems"
-    step_note "${DIM}The base systems tarball plus the optional 2.11BSD+ and RSX-11M+ updates.${RESET}"
+    step_note "${DIM}The base systems tarball plus the optional ARPANET system disks, 2.11BSD+ and RSX-11M+ updates.${RESET}"
     install_systems_tarball
+    install_arpa_systems
     install_211bsd
     install_rsx
     step_hint

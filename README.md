@@ -27,6 +27,29 @@ This will ALSO run on any Linux laptop (command line only, no desktop features, 
 
 User-testing branch: a single `pidp11br` binary (front panel engine built in; no client/server, RPC, rpcbind or systemd), panel lamps switch off on exit, and a rewritten PiDP-10-style installer (menu; `--install`, `--privileges`, `--check`; works over ssh). Systems and the `systems/selections` format are unchanged; the old installer is kept as `install/old-install.sh.bak`.
 
+# zoo branch (2026-12-29)
+
+Makes a standard PiDP-11 a host of an arpanet-zoo, the way the PiDP-10 zoo branch does: the PiDP-11 "clicks in" to your arpanet-zoo server and takes over one of its hosts. Two ARPANET systems are added:
+
+- selection 2000 - `unix6ncp`: Unix V6 with the Illinois/NOSC "Network Unix" NCP stack, the zoo's **ILLINOIS** host (IMP 12, host 0, address 014).
+- selection 2010 - `elf`: ELF-I (ISI VOICE), the zoo's **ELF** host (IMP 49, host 1, address 161; IMP 49 is BBN's).
+
+Install: clone this branch with `-b zoo` and run `install/install.sh` as usual. In step 6 the installer asks *"Install system disks for ARPANET operating systems?"*; this is optional - skip it if you want, because `pidp11-2-zoo.sh` copies the same disk images from the arpanet-zoo server when you set up the link.
+
+Set up the link: run `bin/pidp11-2-zoo.sh` (or `bin/pidp11-2-zoo.sh unix6ncp` / `elf`). It asks for your ssh login on the zoo server and the arpanet-zoo directory there, then:
+
+- copies the host's disk image from the zoo into `systems/<sys>/` (asking first whether to replace one that is already there);
+- runs `arpa external HOST <this Pi's IPv4>` on the zoo and writes the attach line it returns into `systems/<sys>/zoo-imp.do` (`att imp ...` for Unix V6, `att ii ...` for ELF);
+- optionally restarts that IMP on the zoo (its other hosts come back by themselves).
+
+`pidp11-2-zoo.sh --status`, `--check`, `--undo unix6ncp|elf` and `--dry-run` work as on the PiDP-10. The zoo and this PiDP-11 must reach each other over UDP: the same local network, or a VPN such as Tailscale.
+
+Boot with selection 2000 or 2010 (front panel switches, or `pdp11control start 2000`). The boot script attaches the zoo link from `zoo-imp.do`; without it, it says `no zoo link - run pidp11-2-zoo.sh first` and stops.
+
+- Unix V6 starts by itself: the boot script types `rlnew` at the boot loader's `!` prompt, logs in `root` (no password) and starts the NCP daemon and its servers (smalldaemon, ftpsvr, svrtel, srvrtelnet). Delete the EXPECT lines in `systems/unix6ncp/boot.ini` to do that by hand.
+- ELF types its herald after the first key.
+- Both run as PDP-11/70 (the panel's console logic; the V6 NCP kernel and ELF run on it).
+
 # Move to Github & the previous install package
 
 We moved to Github only in December 2024, and this is still considered the new beta version. 
