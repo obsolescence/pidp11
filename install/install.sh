@@ -588,7 +588,7 @@ apply_privileges() {  # $1 = 1 to ask the two old questions; 0 = silent re-apply
 
     if [ "$need_owner" = 0 ] && [ "$need_gpio" = 0 ] && [ -z "$miss" ] && [ "$have_bin" = 1 ]; then
         step_item "$PIDP_DIR belongs to $owner"
-        step_item "Simulator privileges are already set (cap_sys_nice, cap_net_raw, cap_net_admin)"
+        step_item "Simulator privileges are already set"
         return 0
     fi
 
@@ -621,7 +621,7 @@ apply_privileges() {  # $1 = 1 to ask the two old questions; 0 = silent re-apply
     fi
 
     if [ "$have_bin" = 0 ]; then
-        step_note "${DIM}No pidp11br binary yet — capabilities are applied when the binary is installed.${RESET}"
+        step_note "${DIM}No pidp11br binary yet — capabilities applied when installed.${RESET}"
         return 0
     fi
     miss="$(priv_missing_list)"
@@ -631,7 +631,8 @@ apply_privileges() {  # $1 = 1 to ask the two old questions; 0 = silent re-apply
     fi
     if [ "$ask" = 1 ]; then
         if ! ui_confirm "Configure network and real-time permissions for pidp11br?" y; then
-            step_note "${YELLOW}Skipped setting pidp11br permissions - OK if already set, otherwise the front panel thread and Ethernet will not work${RESET}"
+            step_note "${YELLOW}Skipped setting pidp11br permissions.${RESET}"
+            step_note "${YELLOW}If not already set, the front panel and Ethernet will not work.${RESET}"
             return 0
         fi
     fi
@@ -905,8 +906,10 @@ install_rsx() {
     done
     if [ "$file_ok" -ne 1 ]; then
         step_item "RSX-11MPlus download failed" bad
-        step_note "${YELLOW}dfupdate FTP server seems down. Try again later and if it persists, please let us know on the PiDP-11 Google Group?${RESET}"
-        step_note "${YELLOW}Skipping Johnny Billquist's RSX-11MPlus for now - you can rerun this install script later.${RESET}"
+        step_note "${YELLOW}dfupdate FTP server seems down. Try again later.${RESET}"
+        step_note "${YELLOW}If it persists, please let us know on the PiDP-11 Google Group.${RESET}"
+        step_note "${YELLOW}Skipping Johnny Billquist's RSX-11MPlus for now.${RESET}"
+        step_note "${YELLOW}You can rerun this install script later.${RESET}"
         return 0
     fi
     add_selection "2024" "rsx11bq"
