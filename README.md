@@ -12,14 +12,20 @@ Credits: The core components in the PiDP-11 project are the simH simulator (http
 # Install instructions
 
     cd /opt
-    sudo git clone https://github.com/obsolescence/pidp11.git
+    sudo git clone --depth 1 -b monolith11 https://github.com/obsolescence/pidp11.git
     /opt/pidp11/install/install.sh
+
+`--depth 1` is all users need (no git history); use a full clone if you want to develop or merge. While `monolith11` is in user testing, clone that branch with `-b monolith11`; it will be merged into main afterwards.
 
 Note that you do not necessarily need to have the PiDP-11 hardware. 
 
 This will run on any Pi, but without PiDP-11 front panel hardware, you'll have to tell which OS you want to boot from the command line rather than from the front panel switches. See the manual for a how-to: https://obsolescence.dev/pidp11/PiDP-11_Manual.pdf
 
 This will ALSO run on any Linux laptop (command line only, no desktop features, tested on Ubuntu 24.04) and presumably, Windows 11 with WSL2 subsystem (although untested). Just in case you want to have a mobile PDP-11 or want to develop on the go.
+
+# monolith11 branch (2026-12-29)
+
+User-testing branch: a single `pidp11br` binary (front panel engine built in; no client/server, RPC, rpcbind or systemd), panel lamps switch off on exit, and a rewritten PiDP-10-style installer (menu; `--install`, `--privileges`, `--check`; works over ssh). Systems and the `systems/selections` format are unchanged; the old installer is kept as `install/old-install.sh.bak`.
 
 # Move to Github & the previous install package
 
@@ -28,6 +34,8 @@ We moved to Github only in December 2024, and this is still considered the new b
 Before December 2024, the PiDP-11 install was done through downloading a tarball.<br>
 You might still see references to that old version in the manual's various chapters and the PiDP-11 Google Group.<br>
 The old version still works fine, and in case you have any problems, please fall back on that version (with feedback please!).<br>
+
+The PiDP-11 manual is still useful to read (hardware, front panel and general operation are unchanged), but its software-update chapters describe older versions. For software updates, the obsolescence.dev PiDP-11 Building Instructions page (https://obsolescence.dev/pidp-11-building-instructions.html) and this README are the ones kept up to date — check here when installing.
 
 This new Github version contains some meaningful improvements though:
 - VT11 graphics display works under Wayland (now the default for Raspberry Pis in general and for the PiDP-11, too)

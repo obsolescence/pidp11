@@ -951,16 +951,24 @@ install_autostart() {
                 return 0 ;;
             [NnHh]*)
                 if [ "$DRY" = 1 ]; then
-                    act "append 'pdp11 # autostart' to ~/.profile" "(dry run: .profile unchanged)"
+                    act "append 'pdp11control start >/dev/null 2>&1; pdp11 # autostart' to ~/.profile" \
+                        "(dry run: .profile unchanged)"
                 else
                     [ -f "$HOME/profile.foo" ] || cp -p "$HOME/.profile" "$HOME/profile.foo" 2>/dev/null || true
-                    if grep -xq "pdp11 # autostart" "$HOME/.profile" 2>/dev/null; then
-                        emit ".profile already contains pdp11 for autostart, OK."
+                    if grep -xFq "pdp11control start >/dev/null 2>&1; pdp11 # autostart" "$HOME/.profile" 2>/dev/null; then
+                        emit ".profile already starts PiDP-11 at login, OK."
+                    elif grep -xq "pdp11 # autostart" "$HOME/.profile" 2>/dev/null; then
+                        sed -i 's|^pdp11 # autostart$|pdp11control start >/dev/null 2>\&1; pdp11 # autostart|' "$HOME/.profile" \
+                            || fail_exit "could not update ~/.profile"
+                        emit "Updated the existing .profile autostart line to also start the simulator."
                     else
-                        sed -e '$apdp11 # autostart' -i "$HOME/.profile" || fail_exit "could not update ~/.profile"
+                        sed -e '$apdp11control start >/dev/null 2>&1; pdp11 # autostart' -i "$HOME/.profile" \
+                            || fail_exit "could not update ~/.profile"
                     fi
                 fi
                 step_item "Autostart via .profile for headless use without GUI"
+                step_note "At login this starts pidp11br (if needed) and attaches the PDP-11 console."
+                step_note "It starts at login, not at boot; the screen session survives logout."
                 return 0 ;;
             *)
                 step_note "Please answer Y or N." ;;
@@ -1202,8 +1210,10 @@ walk_check() {
     fi
     if [ -f "$HOME/.config/autostart/pdp11startup.desktop" ]; then
         check_item "Autostart: GUI .desktop set up"
-    elif [ -f "$HOME/.profile" ] && grep -xq "pdp11 # autostart" "$HOME/.profile"; then
+    elif [ -f "$HOME/.profile" ] && grep -xFq "pdp11control start >/dev/null 2>&1; pdp11 # autostart" "$HOME/.profile"; then
         check_item "Autostart: .profile set up"
+    elif [ -f "$HOME/.profile" ] && grep -xq "pdp11 # autostart" "$HOME/.profile"; then
+        check_note "${YELLOW}Autostart: old .profile line — re-run ./install.sh --install to update${RESET}"
     else
         check_note "${YELLOW}Autostart: not set up${RESET}"
     fi
