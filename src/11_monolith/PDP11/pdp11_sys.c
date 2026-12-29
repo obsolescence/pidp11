@@ -123,12 +123,14 @@ extern DEVICE kmc_dev;
 extern DEVICE uca_dev, ucb_dev;
 extern DEVICE rom_dev;
 extern DEVICE ch_dev;
+extern DEVICE ii_dev;
 #ifdef USE_DISPLAY
 extern DEVICE ng_dev;
 extern DEVICE daz_dev;
 extern DEVICE tv_dev;
 #endif
 extern DEVICE mb_dev;
+extern DEVICE imp_dev;
 extern REG cpu_reg[];
 extern int32 saved_PC;
 #ifdef USE_PIPANEL
@@ -213,12 +215,14 @@ DEVICE *sim_devices[] = {
     &ke_dev,
     &rom_dev,
     &ch_dev,
+    &ii_dev,
 #ifdef USE_DISPLAY
     &ng_dev,
     &daz_dev,
     &tv_dev,
 #endif
     &mb_dev,
+    &imp_dev,
 #else
     &clk_dev,
     &tti_dev,

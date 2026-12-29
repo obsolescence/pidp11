@@ -600,6 +600,10 @@ typedef struct pdp_dib DIB;
 #define IPL_HLVL        8                               /* # int levels */
 #define IPL_HMIN        4                               /* lowest IO int level */
 
+typedef t_uint64 t_int_reqs;                            /* large enough bitwise for max devices per BR */
+#define VEC_BIT_SIZE (sizeof (t_int_reqs) * CHAR_BIT)   /* number of bits per BR level */
+#define VEC_INT_BIT ((t_int_reqs)1u)                    /* a shiftable mask operate on t_int_req objects */
+
 #define INT_V_PIR7      0                               /* BR7 */
 #define INT_V_UCA       1
 
@@ -640,6 +644,8 @@ typedef struct pdp_dib DIB;
 #define INT_V_NG        27
 #define INT_V_DHRX      28
 #define INT_V_DHTX      29
+#define INT_V_IMPRX     32                              /* ACC LH-DH/11 IMP rx */
+#define INT_V_IMPTX     33                              /* ACC LH-DH/11 IMP tx */
 #define INT_V_RR        30
 
 #define INT_V_PIR4      0                               /* BR4 */
@@ -664,73 +670,79 @@ typedef struct pdp_dib DIB;
 #define INT_V_LK        17
 #define INT_V_TDRX      18
 #define INT_V_TDTX      19
+#define INT_V_IIRX      20                              /* ISI/ANTS IMP interface */
+#define INT_V_IITX      21
 
 #define INT_V_PIR3      0                               /* BR3 */
 #define INT_V_PIR2      0                               /* BR2 */
 #define INT_V_PIR1      0                               /* BR1 */
 
-#define INT_PIR7        (1u << INT_V_PIR7)
-#define INT_UCB         (1u << INT_V_UCB)
-#define INT_PIR6        (1u << INT_V_PIR6)
-#define INT_CLK         (1u << INT_V_CLK)
-#define INT_PCLK        (1u << INT_V_PCLK)
-#define INT_DTA         (1u << INT_V_DTA)
-#define INT_TA          (1u << INT_V_TA)
-#define INT_CR          (1u << INT_V_CR)
-#define INT_PIR5        (1u << INT_V_PIR5)
-#define INT_RK          (1u << INT_V_RK)
-#define INT_RL          (1u << INT_V_RL)
-#define INT_RX          (1u << INT_V_RX)
-#define INT_TM          (1u << INT_V_TM)
-#define INT_RP          (1u << INT_V_RP)
-#define INT_RR          (1u << INT_V_RR)
-#define INT_TS          (1u << INT_V_TS)
-#define INT_HK          (1u << INT_V_HK)
-#define INT_RQ          (1u << INT_V_RQ)
-#define INT_DZRX        (1u << INT_V_DZRX)
-#define INT_DZTX        (1u << INT_V_DZTX)
-#define INT_TQ          (1u << INT_V_TQ)
-#define INT_RY          (1u << INT_V_RY)
-#define INT_XQ          (1u << INT_V_XQ)
-#define INT_XU          (1u << INT_V_XU)
-#define INT_TU          (1u << INT_V_TU)
-#define INT_RF          (1u << INT_V_RF)
-#define INT_RC          (1u << INT_V_RC)
-#define INT_RS          (1u << INT_V_RS)
-#define INT_DMCRX       (1u << INT_V_DMCRX)
-#define INT_DMCTX       (1u << INT_V_DMCTX)
-#define INT_KMCA        (1u << INT_V_KMCA)
-#define INT_KMCB        (1u << INT_V_KMCB)
-#define INT_DUPRX       (1u << INT_V_DUPRX)
-#define INT_DUPTX       (1u << INT_V_DUPTX)
-#define INT_UCA         (1u << INT_V_UCA)
-#define INT_PIR4        (1u << INT_V_PIR4)
-#define INT_TTI         (1u << INT_V_TTI)
-#define INT_TTO         (1u << INT_V_TTO)
-#define INT_PTR         (1u << INT_V_PTR)
-#define INT_PTP         (1u << INT_V_PTP)
-#define INT_LPT         (1u << INT_V_LPT)
-#define INT_VHRX        (1u << INT_V_VHRX)
-#define INT_VHTX        (1u << INT_V_VHTX)
-#define INT_CD          (1u << INT_V_CD)
-#define INT_DLI         (1u << INT_V_DLI)
-#define INT_DLO         (1u << INT_V_DLO)
-#define INT_DCI         (1u << INT_V_DCI)
-#define INT_DCO         (1u << INT_V_DCO)
-#define INT_VTLP        (1u << INT_V_VTLP)
-#define INT_VTST        (1u << INT_V_VTST)
-#define INT_VTCH        (1u << INT_V_VTCH)
-#define INT_VTNM        (1u << INT_V_VTNM)
-#define INT_LK          (1u << INT_V_LK)
-#define INT_PIR3        (1u << INT_V_PIR3)
-#define INT_PIR2        (1u << INT_V_PIR2)
-#define INT_PIR1        (1u << INT_V_PIR1)
-#define INT_TDRX        (1u << INT_V_TDRX)
-#define INT_TDTX        (1u << INT_V_TDTX)
-#define INT_CH          (1u << INT_V_CH)
-#define INT_NG          (1u << INT_V_NG)
-#define INT_DHRX        (1u << INT_V_DHRX)
-#define INT_DHTX        (1u << INT_V_DHTX)
+#define INT_PIR7        (VEC_INT_BIT << INT_V_PIR7)
+#define INT_UCB         (VEC_INT_BIT << INT_V_UCB)
+#define INT_PIR6        (VEC_INT_BIT << INT_V_PIR6)
+#define INT_CLK         (VEC_INT_BIT << INT_V_CLK)
+#define INT_PCLK        (VEC_INT_BIT << INT_V_PCLK)
+#define INT_DTA         (VEC_INT_BIT << INT_V_DTA)
+#define INT_TA          (VEC_INT_BIT << INT_V_TA)
+#define INT_CR          (VEC_INT_BIT << INT_V_CR)
+#define INT_PIR5        (VEC_INT_BIT << INT_V_PIR5)
+#define INT_RK          (VEC_INT_BIT << INT_V_RK)
+#define INT_RL          (VEC_INT_BIT << INT_V_RL)
+#define INT_RX          (VEC_INT_BIT << INT_V_RX)
+#define INT_TM          (VEC_INT_BIT << INT_V_TM)
+#define INT_RP          (VEC_INT_BIT << INT_V_RP)
+#define INT_RR          (VEC_INT_BIT << INT_V_RR)
+#define INT_TS          (VEC_INT_BIT << INT_V_TS)
+#define INT_HK          (VEC_INT_BIT << INT_V_HK)
+#define INT_RQ          (VEC_INT_BIT << INT_V_RQ)
+#define INT_DZRX        (VEC_INT_BIT << INT_V_DZRX)
+#define INT_DZTX        (VEC_INT_BIT << INT_V_DZTX)
+#define INT_TQ          (VEC_INT_BIT << INT_V_TQ)
+#define INT_RY          (VEC_INT_BIT << INT_V_RY)
+#define INT_XQ          (VEC_INT_BIT << INT_V_XQ)
+#define INT_XU          (VEC_INT_BIT << INT_V_XU)
+#define INT_TU          (VEC_INT_BIT << INT_V_TU)
+#define INT_RF          (VEC_INT_BIT << INT_V_RF)
+#define INT_RC          (VEC_INT_BIT << INT_V_RC)
+#define INT_RS          (VEC_INT_BIT << INT_V_RS)
+#define INT_DMCRX       (VEC_INT_BIT << INT_V_DMCRX)
+#define INT_DMCTX       (VEC_INT_BIT << INT_V_DMCTX)
+#define INT_KMCA        (VEC_INT_BIT << INT_V_KMCA)
+#define INT_KMCB        (VEC_INT_BIT << INT_V_KMCB)
+#define INT_DUPRX       (VEC_INT_BIT << INT_V_DUPRX)
+#define INT_DUPTX       (VEC_INT_BIT << INT_V_DUPTX)
+#define INT_UCA         (VEC_INT_BIT << INT_V_UCA)
+#define INT_PIR4        (VEC_INT_BIT << INT_V_PIR4)
+#define INT_TTI         (VEC_INT_BIT << INT_V_TTI)
+#define INT_TTO         (VEC_INT_BIT << INT_V_TTO)
+#define INT_PTR         (VEC_INT_BIT << INT_V_PTR)
+#define INT_PTP         (VEC_INT_BIT << INT_V_PTP)
+#define INT_LPT         (VEC_INT_BIT << INT_V_LPT)
+#define INT_VHRX        (VEC_INT_BIT << INT_V_VHRX)
+#define INT_VHTX        (VEC_INT_BIT << INT_V_VHTX)
+#define INT_CD          (VEC_INT_BIT << INT_V_CD)
+#define INT_DLI         (VEC_INT_BIT << INT_V_DLI)
+#define INT_DLO         (VEC_INT_BIT << INT_V_DLO)
+#define INT_DCI         (VEC_INT_BIT << INT_V_DCI)
+#define INT_DCO         (VEC_INT_BIT << INT_V_DCO)
+#define INT_VTLP        (VEC_INT_BIT << INT_V_VTLP)
+#define INT_VTST        (VEC_INT_BIT << INT_V_VTST)
+#define INT_VTCH        (VEC_INT_BIT << INT_V_VTCH)
+#define INT_VTNM        (VEC_INT_BIT << INT_V_VTNM)
+#define INT_LK          (VEC_INT_BIT << INT_V_LK)
+#define INT_PIR3        (VEC_INT_BIT << INT_V_PIR3)
+#define INT_PIR2        (VEC_INT_BIT << INT_V_PIR2)
+#define INT_PIR1        (VEC_INT_BIT << INT_V_PIR1)
+#define INT_TDRX        (VEC_INT_BIT << INT_V_TDRX)
+#define INT_TDTX        (VEC_INT_BIT << INT_V_TDTX)
+#define INT_IIRX        (VEC_INT_BIT << INT_V_IIRX)
+#define INT_IITX        (VEC_INT_BIT << INT_V_IITX)
+#define INT_CH          (VEC_INT_BIT << INT_V_CH)
+#define INT_NG          (VEC_INT_BIT << INT_V_NG)
+#define INT_DHRX        (VEC_INT_BIT << INT_V_DHRX)
+#define INT_DHTX        (VEC_INT_BIT << INT_V_DHTX)
+#define INT_IMPRX       (VEC_INT_BIT << INT_V_IMPRX)
+#define INT_IMPTX       (VEC_INT_BIT << INT_V_IMPTX)
 
 #define INT_INTERNAL7   (INT_PIR7)
 #define INT_INTERNAL6   (INT_PIR6 | INT_CLK)
@@ -792,6 +804,10 @@ typedef struct pdp_dib DIB;
 #define IPL_VTLP        4
 #define IPL_VTST        4
 #define IPL_VTCH        4
+#define IPL_IIRX        4
+#define IPL_IITX        4
+#define IPL_IMPRX       5
+#define IPL_IMPTX       5
 #define IPL_VTNM        4
 #define IPL_LK          4           /* XXX just a guess */
 #define IPL_TDRX        4
@@ -819,7 +835,7 @@ typedef struct pdp_dib DIB;
 
 /* Interrupt macros */
 
-#define IVCL(dv)        ((IPL_##dv * 32) + INT_V_##dv)
+#define IVCL(dv)        ((IPL_##dv * VEC_BIT_SIZE) + INT_V_##dv)
 #define IREQ(dv)        int_req[IPL_##dv]
 #define SET_INT(dv)     int_req[IPL_##dv] = int_req[IPL_##dv] | (INT_##dv)
 #define CLR_INT(dv)     int_req[IPL_##dv] = int_req[IPL_##dv] & ~(INT_##dv)
@@ -892,7 +908,7 @@ extern uint32 cpu_model;                                /* CPU model */
 extern uint32 cpu_type;                                 /* model as bit mask */
 extern uint32 cpu_opt;                                  /* CPU options */
 extern int32 autcon_enb;                                /* autoconfig enable */
-extern int32 int_req[IPL_HLVL];                         /* interrupt requests */
+extern t_int_reqs int_req[IPL_HLVL];                    /* interrupt requests */
 extern uint16 *M;                                       /* Memory */
 
 extern DEVICE cpu_dev;

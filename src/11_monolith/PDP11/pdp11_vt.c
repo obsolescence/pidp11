@@ -84,7 +84,7 @@
 #define UNIT_V_NOSPACEWAR  (UNIT_V_UF + 0)
 #define UNIT_NOSPACEWAR    (1 << UNIT_V_NOSPACEWAR)
 
-extern int32 int_vec[IPL_HLVL][32];
+extern int32 int_vec[IPL_HLVL][VEC_BIT_SIZE];
 
 t_stat vt_rd(int32 *data, int32 PA, int32 access);
 t_stat vt_wr(int32 data, int32 PA, int32 access);

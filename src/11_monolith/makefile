@@ -1607,11 +1607,12 @@ PDP11 = ${PDP11D}/pdp11_fp.c ${PDP11D}/pdp11_cpu.c ${PDP11D}/pdp11_dz.c \
 	${PDP11D}/pdp11_ke.c ${PDP11D}/pdp11_dc.c ${PDP11D}/pdp11_dmc.c \
 	${PDP11D}/pdp11_kmc.c ${PDP11D}/pdp11_dup.c ${PDP11D}/pdp11_rs.c \
 	${PDP11D}/pdp11_vt.c ${PDP11D}/pdp11_td.c ${PDP11D}/pdp11_io_lib.c \
-	${PDP11D}/pdp11_rom.c ${PDP11D}/pdp11_ch.c ${PDP11D}/pdp11_dh.c \
+	${PDP11D}/pdp11_rom.c ${PDP11D}/pdp11_ch.c ${PDP11D}/pdp11_ii.c ${PDP11D}/pdp11_dh.c \
 	${PDP11D}/pdp11_ng.c ${PDP11D}/pdp11_daz.c ${PDP11D}/pdp11_tv.c \
 	${PDP11D}/pdp11_mb.c ${PDP11D}/pdp11_rr.c \
+	${PDP11D}/pdp11_imp.c ${H316D}/h316_udp.c \
 	${DISPLAYL} ${DISPLAYNG} ${DISPLAYVT}
-PDP11_OPT = -DVM_PDP11 -I ${PDP11D} ${NETWORK_OPT} ${DISPLAY_OPT} ${AIO_CCDEFS} 
+PDP11_OPT = -DVM_PDP11 -DVM_IMPTIP -I ${PDP11D} -I ${H316D} ${NETWORK_OPT} ${DISPLAY_OPT} ${AIO_CCDEFS} 
 
 
 UC15D = ${SIMHD}/PDP11
@@ -1860,7 +1861,8 @@ H316D = ${SIMHD}/H316
 H316 = ${H316D}/h316_stddev.c ${H316D}/h316_lp.c ${H316D}/h316_cpu.c \
 	${H316D}/h316_sys.c ${H316D}/h316_mt.c ${H316D}/h316_fhd.c \
 	${H316D}/h316_dp.c ${H316D}/h316_rtc.c ${H316D}/h316_imp.c \
-	${H316D}/h316_hi.c ${H316D}/h316_mi.c ${H316D}/h316_udp.c
+	${H316D}/h316_hi.c ${H316D}/h316_mi.c ${H316D}/h316_udp.c \
+	${H316D}/h316_ncc.c
 H316_OPT = -I ${H316D} -D VM_IMPTIP
 
 
