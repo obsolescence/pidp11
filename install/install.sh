@@ -1000,7 +1000,7 @@ install_desktop() {
     fi
     # wallpaper: when run over ssh there is no graphical session environment;
     # borrow the local desktop's (pcmanfm runs on XWayland :0 as this user).
-    if [ -z "$DISPLAY" ] && [ -z "$WAYLAND_DISPLAY" ]; then
+    if [ -z "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
         export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
         export XAUTHORITY="$HOME/.Xauthority"
         export DISPLAY=:0
