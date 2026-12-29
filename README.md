@@ -12,10 +12,10 @@ Credits: The core components in the PiDP-11 project are the simH simulator (http
 # Install instructions
 
     cd /opt
-    sudo git clone --depth 1 -b monolith11 https://github.com/obsolescence/pidp11.git
+    sudo git clone --depth 1 -b zoo https://github.com/obsolescence/pidp11.git
     /opt/pidp11/install/install.sh
 
-`--depth 1` is all users need (no git history); use a full clone if you want to develop or merge. While `monolith11` is in user testing, clone that branch with `-b monolith11`; it will be merged into main afterwards.
+`--depth 1` is all users need (no git history); use a full clone if you want to develop or merge. While the zoo branch is in user testing, clone that branch with `-b zoo`; it will be merged into main afterwards.
 
 Note that you do not necessarily need to have the PiDP-11 hardware. 
 
@@ -23,11 +23,9 @@ This will run on any Pi, but without PiDP-11 front panel hardware, you'll have t
 
 This will ALSO run on any Linux laptop (command line only, no desktop features, tested on Ubuntu 24.04) and presumably, Windows 11 with WSL2 subsystem (although untested). Just in case you want to have a mobile PDP-11 or want to develop on the go.
 
-# monolith11 branch (2026-12-29)
-
-User-testing branch: a single `pidp11br` binary (front panel engine built in; no client/server, RPC, rpcbind or systemd), panel lamps switch off on exit, and a rewritten PiDP-10-style installer (menu; `--install`, `--privileges`, `--check`; works over ssh). Systems and the `systems/selections` format are unchanged; the old installer is kept as `install/old-install.sh.bak`.
-
 # zoo branch (2026-12-29)
+
+The PiDP-11 software received a major update: it now runs the latest simh version, so WiFi networking on RSX-11 should work, and the package runs fine on regular Linux laptops as well. It is also a single `pidp11br` binary (front panel engine built in; no client/server, RPC, rpcbind or systemd), with a rewritten PiDP-10-style installer (menu; `--install`, `--privileges`, `--check`; works over ssh) and panel lamps that switch off on exit.
 
 Makes a standard PiDP-11 a host of an arpanet-zoo, the way the PiDP-10 zoo branch does: the PiDP-11 "clicks in" to your arpanet-zoo server and takes over one of its hosts. Two ARPANET systems are added:
 
