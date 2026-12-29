@@ -719,10 +719,14 @@ install_binary() {
                 fi
                 emit "Copying binaries from $PIDP_DIR/bin/$subdir"
                 act_sudo "sudo -n mkdir -p '$PIDP_DIR/src/11_monolith/BIN'" || fail_exit "could not create BIN directory"
+                # remove before copying: a running pidp11br keeps the old inode
+                # alive, and overwriting its file in place fails with ETXTBSY
+                act_sudo "sudo -n rm -f '$BIN_REAL'" || true
                 act_sudo "sudo -n cp '$PIDP_DIR/bin/$subdir/pidp11br' '$BIN_REAL'" || fail_exit "could not copy pidp11br"
                 act_sudo "sudo -n chmod 755 '$BIN_REAL'" || fail_exit "chmod on pidp11br failed"
                 for f in vt52 sty tek4010; do
                     if [ -f "$PIDP_DIR/bin/$subdir/$f" ]; then
+                        act_sudo "sudo -n rm -f '$PIDP_DIR/bin/$f'" || true
                         act_sudo "sudo -n cp '$PIDP_DIR/bin/$subdir/$f' '$PIDP_DIR/bin/$f'" \
                             || fail_exit "could not copy $f"
                     fi
