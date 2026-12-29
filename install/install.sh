@@ -1205,8 +1205,16 @@ walk_check() {
     else
         check_item "Operating systems: missing (systems/selections)" bad; ok=0
     fi
-    [ -d "$PIDP_DIR/systems/211bsd+" ] && check_note "${DIM}2.11BSD+ update: present (optional)${RESET}"
-    [ -d "$PIDP_DIR/systems/rsx11bq" ] && check_note "${DIM}RSX-11MPlus update: present (optional)${RESET}"
+    if [ -s "$PIDP_DIR/systems/211bsd+/2.11BSD_rq.dsk" ] && [ -s "$PIDP_DIR/systems/211bsd+/boot.ini" ]; then
+        check_note "${DIM}2.11BSD+ update: present (optional)${RESET}"
+    else
+        check_note "${YELLOW}2.11BSD+ update: not installed (optional)${RESET}"
+    fi
+    if [ -s "$PIDP_DIR/systems/rsx11bq/pidp.dsk" ] && [ -s "$PIDP_DIR/systems/rsx11bq/pidp.tap" ]; then
+        check_note "${DIM}RSX-11MPlus update: present (optional)${RESET}"
+    else
+        check_note "${YELLOW}RSX-11MPlus update: not installed (optional)${RESET}"
+    fi
     [ -f "$HOME/Desktop/vt52.desktop" ] && check_note "${DIM}Desktop extras: present${RESET}"
     if [ "$ok" = 1 ]; then
         finish_screen "${CHECK_LINES[@]}" "" "${GREEN}Ready.${RESET}"
