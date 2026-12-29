@@ -27,7 +27,7 @@ This will ALSO run on any Linux laptop (command line only, no desktop features, 
 
 The PiDP-11 software received a major update: it now runs the latest simh version, so WiFi networking on RSX-11 should work, and the package runs fine on regular Linux laptops as well. It is also a single `pidp11br` binary (front panel engine built in; no client/server, RPC, rpcbind or systemd), with a rewritten PiDP-10-style installer (menu; `--install`, `--privileges`, `--check`; works over ssh) and panel lamps that switch off on exit.
 
-Makes a standard PiDP-11 a host of an arpanet-zoo, the way the PiDP-10 zoo branch does: the PiDP-11 "clicks in" to your arpanet-zoo server and takes over one of its hosts. Two ARPANET systems are added:
+Makes a standard PiDP-11 a host on an arpanet-zoo. The PiDP-11 "clicks in" to your arpanet-zoo server and takes over one of its hosts. Two ARPANET systems are added:
 
 - selection 2000 - `unix6ncp`: Unix V6 with the Illinois/NOSC "Network Unix" NCP stack, the zoo's **ILLINOIS** host (IMP 12, host 0, address 014).
 - selection 2010 - `elf`: ELF-I (ISI VOICE), the zoo's **ELF** host (IMP 49, host 1, address 161; IMP 49 is BBN's).
