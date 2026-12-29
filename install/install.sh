@@ -445,15 +445,33 @@ while true; do
             ftp_url="ftp://ftp.dfupdate.se/pub/pdp11/rsx/pidp"
             files=("pidp.dsk.gz" "pidp.tap.gz")
             cd ${dir}
+            rsx_download_ok=1
             for file in "${files[@]}"; do
                 echo
                 echo "Downloading $file..."
-                wget --user="anonymous" --password="$email" -O ${file} "${ftp_url}/${file}"
+                if ! wget --tries=1 --connect-timeout=20 --read-timeout=60 \
+                        --user="anonymous" --password="$email" -O ${file} "${ftp_url}/${file}" \
+                        || [ ! -s "${file}" ]; then
+                    rm -f "${file}"
+                    rsx_download_ok=0
+                    break
+                fi
                 echo
                 echo Decompressing...
                 echo
-                gunzip -f "${file}" 
+                if ! gunzip -f "${file}"; then
+                    rm -f "${file%.gz}" "${file}"
+                    rsx_download_ok=0
+                    break
+                fi
             done
+            if [ "$rsx_download_ok" -ne 1 ]; then
+                echo
+                echo "dfupdate FTP server seems down. Try again later and if it persists, please let us know on the PiDP-11 Google Group?"
+                echo "Skipping Johnny Billquist's RSX-11MPlus for now - you can rerun this install script later."
+                echo
+                break
+            fi
 
             echo
             # Insert a new line for the OS in the boot options selections file
