@@ -867,6 +867,11 @@ sync_images() { # sync_images SYS HOST LIST-INDEX - the zoo's disk image for SYS
 
     # the host must be stopped on the zoo while its disk is copied
     ensure_zoo_host_stopped "$host" "its disk is only copied while it is stopped."
+    # (the checksum read above was taken while the host still ran: its disk can
+    # change when it is stopped -- Unix V6 syncs its buffers at the stop --
+    # so read it again now that the disk is quiet)
+    zsha=$(zssh "cd $zdir && sha256sum '$img'" 2>/dev/null | awk '{print $1}')
+    [ -n "$zsha" ] || die "cannot read the checksum of $zdir/$img on the zoo"
 
     free_kb=$(df -Pk "$dir" | awk 'NR==2 {print $4}')
     if [ "${free_kb:-0}" -lt $(( (zsize + 1023) / 1024 + 20480 )) ]; then
